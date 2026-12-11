@@ -1,0 +1,30 @@
+================================================================================
+                          INFRASTRUCTURE CONSULTING NDA
+                                   Agreement Document
+================================================================================
+
+Agreement ID: AGR-008
+Status: Expired
+Type: NDA (Non-Disclosure Agreement)
+
+--------------------------------------------------------------------------------
+PARTIES
+--------------------------------------------------------------------------------
+This Non-Disclosure Agreement is entered into between:
+
+  Partner:      Urban Dev Agency
+  Owner:        Michael Chen
+  Responsible:  James Wilson
+
+--------------------------------------------------------------------------------
+AGREEMENT SUMMARY
+--------------------------------------------------------------------------------
+NDA covering infrastructure consulting engagements. This agreement protects
+proprietary information related to infrastructure development plans, feasibility
+studies, and engineering specifications.
+
+THIS AGREEMENT HAS EXPIRED.
+
+================================================================================
+                               END OF DOCUMENT
+================================================================================

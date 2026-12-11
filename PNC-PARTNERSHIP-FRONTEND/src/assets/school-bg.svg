@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4a8fe0" />
+      <stop offset="100%" stop-color="#1b4e8c" />
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#66a179" />
+      <stop offset="100%" stop-color="#2d6a4f" />
+    </linearGradient>
+    <linearGradient id="building" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#sky)" />
+  <circle cx="950" cy="150" r="88" fill="rgba(255,255,255,0.25)" />
+  <path d="M0 700h1200v200H0z" fill="url(#ground)" />
+  <rect x="160" y="430" width="320" height="260" rx="32" fill="url(#building)" />
+  <rect x="220" y="500" width="200" height="160" rx="20" fill="#eff6ff" />
+  <rect x="300" y="520" width="40" height="80" rx="12" fill="#3b82f6" />
+  <rect x="340" y="520" width="40" height="80" rx="12" fill="#3b82f6" />
+  <rect x="220" y="640" width="200" height="40" rx="12" fill="#93c5fd" />
+  <rect x="105" y="520" width="90" height="160" rx="24" fill="#60a5fa" />
+  <rect x="865" y="470" width="180" height="220" rx="28" fill="#dbeafe" />
+  <rect x="915" y="520" width="60" height="100" rx="16" fill="#3b82f6" />
+  <rect x="985" y="520" width="60" height="100" rx="16" fill="#3b82f6" />
+  <path d="M140 620c20-36 60-58 96-42s64 62 84 40 26-90 66-76 48 88 92 72 52-84 112-72" fill="rgba(16,185,129,0.3)" />
+  <path d="M670 540c32-46 82-76 130-64s102 58 136 40 42-102 108-90 74 104 132 92" fill="rgba(16,185,129,0.35)" />
+  <path d="M480 620c22-48 72-84 124-72s84 60 116 44 48-96 112-84 78 110 142 96" fill="rgba(16,185,129,0.2)" />
+</svg>

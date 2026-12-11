@@ -1,0 +1,59 @@
+================================================================================
+                          FINTECH SERVICE AGREEMENT
+                                   Agreement Document
+================================================================================
+
+Agreement ID: AGR-005
+Status: Active
+Type: Service Agreement
+
+--------------------------------------------------------------------------------
+PARTIES
+--------------------------------------------------------------------------------
+This Service Agreement is entered into between:
+
+  Partner:      Apex Financials
+  Owner:        Sarah Jenkins
+  Responsible:  Kevin O'Brien
+
+--------------------------------------------------------------------------------
+AGREEMENT SUMMARY
+--------------------------------------------------------------------------------
+Comprehensive financial technology services including payment processing and
+fraud detection. This agreement covers the provision, maintenance, and support
+of a full-stack fintech platform for enterprise financial operations.
+
+--------------------------------------------------------------------------------
+TERM
+--------------------------------------------------------------------------------
+  Start Date:    February 1, 2026
+  End Date:      January 31, 2027
+
+  This agreement is valid for 12 months with automatic renewal unless either
+  party provides 60 days written notice of non-renewal.
+
+--------------------------------------------------------------------------------
+REPORTING REQUIREMENTS
+--------------------------------------------------------------------------------
+  - Monthly transaction reports
+  - Quarterly SLA reviews
+  - Real-time fraud detection alerts
+  - Annual security audit
+
+--------------------------------------------------------------------------------
+VALUE & FINANCIAL TERMS
+--------------------------------------------------------------------------------
+  Total Value: $750,000
+  Payment Schedule: Monthly installments of $62,500
+
+--------------------------------------------------------------------------------
+SIGNATORIES
+--------------------------------------------------------------------------------
+
+  __________________________                    __________________________
+  For PNC Partnership                          For Apex Financials
+  Date: ________                                Date: ________
+
+================================================================================
+                               END OF DOCUMENT
+================================================================================

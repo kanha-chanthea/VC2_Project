@@ -1,0 +1,2621 @@
+openapi: "3.0.3"
+info:
+  title: PNC Partnership Backend API
+  description: |
+    API for managing partners, agreements, contacts, users, and file uploads
+    for the PNC Partnership system.
+
+    ## Authentication
+    Most endpoints require a Bearer token obtained from `POST /api/login`.
+    Include the token in the `Authorization` header: `Bearer <token>`.
+
+    ## Response Format
+    All responses follow the standard structure:
+    - **Success**: `{ "success": true, "message": "...", "data": {...} }`
+    - **Error**:   `{ "success": false, "message": "..." }`
+    - **Paginated**: Same as success with additional `pagination` object.
+  version: "1.0.0"
+  contact:
+    email: admin@pnc.com
+servers:
+  - url: http://localhost:8000/api
+    description: Local development server
+
+paths:
+  #
+  # ─── AUTHENTICATION ────────────────────────────────────────────────────────────
+  #
+  /login:
+    get:
+      tags: [Authentication]
+      summary: Unauthenticated fallback
+      description: Returns 401 for unauthenticated requests redirected here by Sanctum.
+      responses:
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "You are not authenticated. Please login first to access this resource."
+
+    post:
+      tags: [Authentication]
+      summary: Login
+      description: Authenticate with email and password to receive a Bearer token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: admin@pnc.com
+                password:
+                  type: string
+                  example: "12345678"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: "#/components/schemas/User"
+                          token:
+                            type: string
+                            description: Sanctum Bearer token
+                            example: "1|abc123..."
+                          permissions:
+                            type: array
+                            items:
+                              type: string
+                            example: ["login", "view-users"]
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /logout:
+    post:
+      tags: [Authentication]
+      summary: Logout
+      description: Revoke the current Bearer token. Requires authentication.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+              example:
+                success: true
+                message: "Logout successful."
+
+  /me:
+    get:
+      tags: [Authentication]
+      summary: Get current user
+      description: Retrieve the authenticated user's profile, roles, and permissions.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Profile retrieved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: "#/components/schemas/User"
+                          roles:
+                            type: array
+                            items:
+                              type: string
+                            example: ["Admin"]
+                          permissions:
+                            type: array
+                            items:
+                              type: string
+                            example: ["login", "view-users"]
+
+  /forgot-password:
+    post:
+      tags: [Authentication]
+      summary: Forgot password
+      description: Send a password reset link to the user's email.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: admin@pnc.com
+      responses:
+        "200":
+          description: Reset link sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /reset-password:
+    post:
+      tags: [Authentication]
+      summary: Reset password
+      description: Reset the password using the token received via email.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, token, password, password_confirmation]
+              properties:
+                email:
+                  type: string
+                  format: email
+                token:
+                  type: string
+                  description: Password reset token from email
+                password:
+                  type: string
+                  minLength: 8
+                password_confirmation:
+                  type: string
+      responses:
+        "200":
+          description: Password reset successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Invalid/expired token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /password/change:
+    post:
+      tags: [Authentication]
+      summary: Change password
+      description: Change the authenticated user's password. Requires authentication.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, new_password, new_password_confirmation]
+              properties:
+                current_password:
+                  type: string
+                  description: Current password
+                new_password:
+                  type: string
+                  minLength: 8
+                new_password_confirmation:
+                  type: string
+      responses:
+        "200":
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  #
+  # ─── PROFILE ──────────────────────────────────────────────────────────────────
+  #
+  /profile:
+    get:
+      tags: [Profile]
+      summary: Get profile
+      description: Get the authenticated user's profile with roles and permissions.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Profile retrieved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: "#/components/schemas/User"
+                          roles:
+                            type: array
+                            items: { type: string }
+                          permissions:
+                            type: array
+                            items: { type: string }
+    put:
+      tags: [Profile]
+      summary: Update profile
+      description: Update name, phone, and address for the authenticated user.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  maxLength: 255
+                phone:
+                  type: string
+                  maxLength: 20
+                  nullable: true
+                address:
+                  type: string
+                  maxLength: 500
+                  nullable: true
+      responses:
+        "200":
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: "#/components/schemas/User"
+
+  /profile/avatar:
+    post:
+      tags: [Profile]
+      summary: Upload avatar
+      description: Upload a profile avatar image.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [avatar]
+              properties:
+                avatar:
+                  type: string
+                  format: binary
+                  description: "Image file (jpg, jpeg, png, webp) max 2MB"
+      responses:
+        "200":
+          description: Avatar uploaded
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          avatar_url:
+                            type: string
+                            format: uri
+
+  #
+  # ─── USERS ────────────────────────────────────────────────────────────────────
+  #
+  /users:
+    get:
+      tags: [Users]
+      summary: List users
+      description: Get a paginated list of all users with their role.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+      responses:
+        "200":
+          description: Users retrieved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - $ref: "#/components/schemas/PaginatedResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/User"
+    post:
+      tags: [Users]
+      summary: Create user
+      description: Create a new user with the specified role.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, password_confirmation, role_id]
+              properties:
+                name:
+                  type: string
+                  maxLength: 255
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                password_confirmation:
+                  type: string
+                phone:
+                  type: string
+                  maxLength: 20
+                  nullable: true
+                avatar:
+                  type: string
+                  nullable: true
+                role_id:
+                  type: integer
+                  description: ID of the role from the roles table
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/User"
+
+  /users/search:
+    get:
+      tags: [Users]
+      summary: Search users
+      description: Search users by name, email, or phone.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema:
+            type: string
+          description: Search query
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - $ref: "#/components/schemas/PaginatedResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/User"
+
+  /users/filter:
+    get:
+      tags: [Users]
+      summary: Filter users
+      description: Filter users by role_id, is_active, email_verified status, or date range.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: role_id
+          schema:
+            type: integer
+          description: Filter by role ID
+        - in: query
+          name: is_active
+          schema:
+            type: boolean
+          description: Filter by active status
+        - in: query
+          name: email_verified
+          schema:
+            type: boolean
+          description: Filter by email verification status
+        - in: query
+          name: created_from
+          schema:
+            type: string
+            format: date
+          description: Filter by created date (from)
+        - in: query
+          name: created_to
+          schema:
+            type: string
+            format: date
+          description: Filter by created date (to)
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+      responses:
+        "200":
+          description: Filtered results
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - $ref: "#/components/schemas/PaginatedResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      tags: [Users]
+      summary: Get user
+      description: Get a single user by ID.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User found
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/User"
+        "404":
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      tags: [Users]
+      summary: Update user
+      description: Update user details.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  maxLength: 255
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                  nullable: true
+                phone:
+                  type: string
+                  maxLength: 20
+                  nullable: true
+                avatar:
+                  type: string
+                  nullable: true
+                role_id:
+                  type: integer
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/User"
+        "404":
+          description: User not found
+    delete:
+      tags: [Users]
+      summary: Delete user
+      description: Delete a user by ID.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: User not found
+
+  /users/{id}/activate:
+    patch:
+      tags: [Users]
+      summary: Activate user
+      description: Set is_active to true for the user.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User activated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/User"
+        "404":
+          description: User not found
+
+  /users/{id}/deactivate:
+    patch:
+      tags: [Users]
+      summary: Deactivate user
+      description: Set is_active to false for the user.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User deactivated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/User"
+        "404":
+          description: User not found
+
+  /users/{id}/assign-role:
+    patch:
+      tags: [Users]
+      summary: Assign role
+      description: Assign a new role to the user by setting role_id.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role_id]
+              properties:
+                role_id:
+                  type: integer
+                  description: ID of the role to assign
+      responses:
+        "200":
+          description: Role assigned
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/User"
+        "404":
+          description: User not found
+
+  #
+  # ─── PARTNERS ─────────────────────────────────────────────────────────────────
+  #
+  /partners:
+    get:
+      tags: [Partners]
+      summary: List partners
+      description: Get a paginated, filterable list of partners.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: per_page
+          schema:
+            type: integer
+            default: 15
+        - in: query
+          name: archived
+          schema:
+            type: boolean
+          description: "If true, show archived partners only. Defaults to active."
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Search by name, email, or industry
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, inactive, lead, churned]
+        - in: query
+          name: industry
+          schema:
+            type: string
+        - in: query
+          name: partnership_type
+          schema:
+            type: string
+        - in: query
+          name: organization_type
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+      responses:
+        "200":
+          description: Partners retrieved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - $ref: "#/components/schemas/PaginatedResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Partner"
+    post:
+      tags: [Partners]
+      summary: Create partner
+      description: Register a new partner organization.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [partner_name]
+              properties:
+                partner_name:
+                  type: string
+                  maxLength: 255
+                industry:
+                  type: string
+                  maxLength: 255
+                  nullable: true
+                partnership_type:
+                  type: string
+                  maxLength: 255
+                  nullable: true
+                organization_type:
+                  type: string
+                  maxLength: 255
+                  nullable: true
+                website:
+                  type: string
+                  format: uri
+                  maxLength: 255
+                  nullable: true
+                email:
+                  type: string
+                  format: email
+                  maxLength: 255
+                  nullable: true
+                phone:
+                  type: string
+                  maxLength: 50
+                  nullable: true
+                address:
+                  type: string
+                  maxLength: 1000
+                  nullable: true
+                status:
+                  type: string
+                  enum: [active, inactive, lead, churned]
+                  default: active
+      responses:
+        "201":
+          description: Partner created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Partner"
+
+  /partners/{partner}:
+    get:
+      tags: [Partners]
+      summary: Get partner
+      description: Get a single partner with related user, contacts, agreements, activities, impacts, and attachments.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: partner
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Partner found
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Partner"
+    put:
+      tags: [Partners]
+      summary: Update partner
+      description: Update partner details.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: partner
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                partner_name:
+                  type: string
+                  maxLength: 255
+                industry:
+                  type: string
+                  maxLength: 255
+                  nullable: true
+                partnership_type:
+                  type: string
+                  maxLength: 255
+                  nullable: true
+                organization_type:
+                  type: string
+                  maxLength: 255
+                  nullable: true
+                website:
+                  type: string
+                  format: uri
+                  maxLength: 255
+                  nullable: true
+                email:
+                  type: string
+                  format: email
+                  maxLength: 255
+                  nullable: true
+                phone:
+                  type: string
+                  maxLength: 50
+                  nullable: true
+                address:
+                  type: string
+                  maxLength: 1000
+                  nullable: true
+                status:
+                  type: string
+                  enum: [active, inactive, lead, churned]
+      responses:
+        "200":
+          description: Partner updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Partner"
+    delete:
+      tags: [Partners]
+      summary: Delete partner
+      description: Delete a partner.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: partner
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Partner deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /partners/{partner}/archive:
+    post:
+      tags: [Partners]
+      summary: Archive partner
+      description: Soft-delete / archive a partner.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: partner
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Partner archived
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Partner"
+        "409":
+          description: Already archived
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /partners/{partner}/restore:
+    post:
+      tags: [Partners]
+      summary: Restore partner
+      description: Restore an archived partner.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: partner
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Partner restored
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Partner"
+        "409":
+          description: Not archived
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /partners/{partner}/logo:
+    post:
+      tags: [Partners]
+      summary: Upload logo
+      description: Upload or replace the partner's organization logo.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: partner
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [logo]
+              properties:
+                logo:
+                  type: string
+                  format: binary
+                  description: "Image file (jpg, jpeg, png, webp) max 2MB"
+      responses:
+        "200":
+          description: Logo uploaded
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          logo_url:
+                            type: string
+                            format: uri
+
+  /partners/{partner}/documents:
+    get:
+      tags: [Partners]
+      summary: Get partner documents
+      description: List all documents attached to a partner.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: partner
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Documents retrieved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            file_name:
+                              type: string
+                            file_url:
+                              type: string
+                              format: uri
+                            uploaded_by:
+                              type: string
+                              nullable: true
+                            created_at:
+                              type: string
+                              format: date-time
+    post:
+      tags: [Partners]
+      summary: Upload documents
+      description: Upload one or more documents for a partner.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: partner
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [documents]
+              properties:
+                documents:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: "Array of files (pdf, docx, xlsx, jpg, jpeg, png, webp) max 10MB each"
+      responses:
+        "201":
+          description: Documents uploaded
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          documents:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                file_name:
+                                  type: string
+                                file_url:
+                                  type: string
+                                  format: uri
+
+  /partners/{partner}/documents/{attachment}:
+    delete:
+      tags: [Partners]
+      summary: Delete partner document
+      description: Delete a specific document from a partner.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: partner
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: attachment
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Document deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: Document not found for this partner
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  #
+  # ─── PARTNER CONTACTS ─────────────────────────────────────────────────────────
+  #
+  /contacts:
+    get:
+      tags: [Partner Contacts]
+      summary: List contacts
+      description: Get all partner contacts.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Contacts retrieved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/PartnerContact"
+    post:
+      tags: [Partner Contacts]
+      summary: Create contact
+      description: Create a new contact for a partner.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [partner_id, full_name, position, email, phone]
+              properties:
+                partner_id:
+                  type: integer
+                  description: ID of the partner
+                full_name:
+                  type: string
+                  maxLength: 255
+                position:
+                  type: string
+                  maxLength: 255
+                  description: Job position/title
+                email:
+                  type: string
+                  format: email
+                  maxLength: 255
+                phone:
+                  type: string
+                  maxLength: 20
+                is_primary:
+                  type: boolean
+                  default: false
+                  description: "If true, unsets primary on other contacts for this partner"
+      responses:
+        "201":
+          description: Contact created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/PartnerContact"
+
+  /contacts/{id}:
+    get:
+      tags: [Partner Contacts]
+      summary: Get contact
+      description: Get a specific partner contact by ID.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Contact found
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/PartnerContact"
+        "404":
+          description: Contact not found
+    put:
+      tags: [Partner Contacts]
+      summary: Update contact
+      description: Update a partner contact.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [partner_id, full_name, position, email, phone]
+              properties:
+                partner_id:
+                  type: integer
+                full_name:
+                  type: string
+                  maxLength: 255
+                position:
+                  type: string
+                  maxLength: 255
+                email:
+                  type: string
+                  format: email
+                phone:
+                  type: string
+                  maxLength: 20
+                is_primary:
+                  type: boolean
+      responses:
+        "200":
+          description: Contact updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/PartnerContact"
+        "404":
+          description: Contact not found
+    delete:
+      tags: [Partner Contacts]
+      summary: Delete contact
+      description: Delete a partner contact by ID.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Contact deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: Contact not found
+
+  /contacts/{id}/set-primary:
+    patch:
+      tags: [Partner Contacts]
+      summary: Set primary contact
+      description: Set this contact as the primary contact for its partner. Unsets any other primary contact for the same partner.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Primary contact set
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/PartnerContact"
+        "404":
+          description: Contact not found
+
+  #
+  # ─── AGREEMENT CATEGORIES ─────────────────────────────────────────────────────
+  #
+  /agreement-categories:
+    get:
+      tags: [Agreement Categories]
+      summary: List categories
+      description: Get all agreement categories with agreement count.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Categories retrieved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/AgreementCategory"
+    post:
+      tags: [Agreement Categories]
+      summary: Create category
+      description: Create a new agreement category.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [category_name]
+              properties:
+                category_name:
+                  type: string
+                  maxLength: 255
+      responses:
+        "201":
+          description: Category created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/AgreementCategory"
+
+  /agreement-categories/{agreement_category}:
+    get:
+      tags: [Agreement Categories]
+      summary: Get category
+      description: Get a specific agreement category.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agreement_category
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Category found
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/AgreementCategory"
+    put:
+      tags: [Agreement Categories]
+      summary: Update category
+      description: Update an agreement category.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agreement_category
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [category_name]
+              properties:
+                category_name:
+                  type: string
+                  maxLength: 255
+      responses:
+        "200":
+          description: Category updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/AgreementCategory"
+    delete:
+      tags: [Agreement Categories]
+      summary: Delete category
+      description: Delete an agreement category (fails if in use by agreements).
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agreement_category
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Category deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "409":
+          description: Category in use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  #
+  # ─── AGREEMENTS ───────────────────────────────────────────────────────────────
+  #
+  /agreements:
+    get:
+      tags: [Agreements]
+      summary: List agreements
+      description: Get a paginated, filterable list of agreements.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: per_page
+          schema:
+            type: integer
+            default: 15
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Search by code, title, or partner name
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [draft, pending_approval, approved, active, expired, renewed, terminated, rejected]
+        - in: query
+          name: agreement_type
+          schema:
+            type: string
+        - in: query
+          name: start_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: end_date
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: expiring_soon
+          schema:
+            type: integer
+          description: Number of days to consider as expiring soon (e.g. 30)
+        - in: query
+          name: partner_id
+          schema:
+            type: integer
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+      responses:
+        "200":
+          description: Agreements retrieved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - $ref: "#/components/schemas/PaginatedResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Agreement"
+    post:
+      tags: [Agreements]
+      summary: Create agreement
+      description: Create a new agreement (draft status).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [partner_id, category_id, title, start_date, responsible_user_id]
+              properties:
+                partner_id:
+                  type: integer
+                category_id:
+                  type: integer
+                title:
+                  type: string
+                  maxLength: 255
+                agreement_type:
+                  type: string
+                  maxLength: 100
+                  nullable: true
+                start_date:
+                  type: string
+                  format: date
+                end_date:
+                  type: string
+                  format: date
+                  nullable: true
+                description:
+                  type: string
+                  nullable: true
+                responsible_user_id:
+                  type: integer
+                reporting_requirement:
+                  type: string
+                  nullable: true
+                file:
+                  type: string
+                  format: binary
+                  description: "Optional file (pdf, docx, doc, jpg, jpeg, png) max 20MB"
+      responses:
+        "201":
+          description: Agreement created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Agreement"
+
+  /agreements/{agreement}:
+    get:
+      tags: [Agreements]
+      summary: Get agreement
+      description: Get a single agreement with all relations loaded.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agreement
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Agreement found
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Agreement"
+    put:
+      tags: [Agreements]
+      summary: Update agreement
+      description: Update agreement details. Can upload a new file.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agreement
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                partner_id:
+                  type: integer
+                category_id:
+                  type: integer
+                title:
+                  type: string
+                  maxLength: 255
+                agreement_type:
+                  type: string
+                  maxLength: 100
+                  nullable: true
+                start_date:
+                  type: string
+                  format: date
+                end_date:
+                  type: string
+                  format: date
+                  nullable: true
+                description:
+                  type: string
+                  nullable: true
+                responsible_user_id:
+                  type: integer
+                reporting_requirement:
+                  type: string
+                  nullable: true
+                status:
+                  type: string
+                  enum: [draft, pending_approval, approved, active, expired, renewed, terminated, rejected]
+                file:
+                  type: string
+                  format: binary
+                  description: "Optional file replacement"
+      responses:
+        "200":
+          description: Agreement updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Agreement"
+    delete:
+      tags: [Agreements]
+      summary: Delete agreement
+      description: Delete an agreement and its related records.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agreement
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Agreement deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /agreements/{agreement}/upload-document:
+    post:
+      tags: [Agreements]
+      summary: Upload document
+      description: Upload or replace the document for an agreement.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agreement
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: "File (pdf, docx, doc, jpg, jpeg, png) max 20MB"
+      responses:
+        "200":
+          description: Document uploaded
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          file_url:
+                            type: string
+                            format: uri
+
+  /agreements/{agreement}/download-document:
+    get:
+      tags: [Agreements]
+      summary: Download document
+      description: Download the agreement's attached document as a binary file.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agreement
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: File download
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: No document found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /agreements/{agreement}/renew:
+    post:
+      tags: [Agreements]
+      summary: Renew agreement
+      description: Renew an active or expired agreement with new dates.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agreement
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [new_start_date, new_end_date]
+              properties:
+                new_start_date:
+                  type: string
+                  format: date
+                new_end_date:
+                  type: string
+                  format: date
+                notes:
+                  type: string
+                  nullable: true
+      responses:
+        "200":
+          description: Agreement renewed
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Agreement"
+        "400":
+          description: Cannot renew (not active or expired)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /agreements/{agreement}/terminate:
+    post:
+      tags: [Agreements]
+      summary: Terminate agreement
+      description: Terminate an agreement with a reason.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agreement
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [termination_date, termination_reason]
+              properties:
+                termination_date:
+                  type: string
+                  format: date
+                termination_reason:
+                  type: string
+                  maxLength: 1000
+      responses:
+        "200":
+          description: Agreement terminated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Agreement"
+        "400":
+          description: Already terminated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /agreements/{agreement}/status:
+    patch:
+      tags: [Agreements]
+      summary: Update status
+      description: Directly update the agreement status.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agreement
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [draft, pending_approval, approved, active, expired, renewed, terminated, rejected]
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Agreement"
+
+  /agreements/{agreement}/submit-for-approval:
+    post:
+      tags: [Agreements]
+      summary: Submit for approval
+      description: Submit a draft agreement for review and approval.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agreement
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reviewer_id]
+              properties:
+                reviewer_id:
+                  type: integer
+                  description: ID of the user who will review the agreement
+      responses:
+        "200":
+          description: Submitted for approval
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Agreement"
+        "400":
+          description: Only draft agreements can be submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /agreements/{agreement}/process-approval:
+    post:
+      tags: [Agreements]
+      summary: Process approval
+      description: Review, approve, or reject an agreement.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agreement
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  enum: [review, approve, reject]
+                  description: "review = approve as reviewer, approve = final approval, reject = reject"
+                notes:
+                  type: string
+                  maxLength: 1000
+                  nullable: true
+      responses:
+        "200":
+          description: Action processed
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/Agreement"
+        "404":
+          description: No pending approval found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /agreements/{agreement}/history:
+    get:
+      tags: [Agreements]
+      summary: Get history
+      description: Get the activity log history for an agreement.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agreement
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: History retrieved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          agreement:
+                            $ref: "#/components/schemas/Agreement"
+                          history:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                user:
+                                  type: string
+                                  nullable: true
+                                action:
+                                  type: string
+                                description:
+                                  type: string
+                                created_at:
+                                  type: string
+                                  format: date-time
+
+  /agreements/reports:
+    get:
+      tags: [Agreements]
+      summary: Agreement reports
+      description: Get agreement reports by type.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [active, expired, expiring_soon, by_company, by_type]
+            default: active
+          description: "Report type: active, expired, expiring_soon, by_company, by_type"
+        - in: query
+          name: days
+          schema:
+            type: integer
+            default: 30
+          description: Days threshold for expiring_soon report
+      responses:
+        "200":
+          description: Report retrieved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          report_type:
+                            type: string
+                          data:
+                            type: array
+                            items:
+                              type: object
+                          total:
+                            type: integer
+  #
+  # ─── FILE UPLOADS ─────────────────────────────────────────────────────────────
+  #
+  /files:
+    get:
+      tags: [File Uploads]
+      summary: List files
+      description: Get all uploaded files.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Files retrieved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/FileUpload"
+    post:
+      tags: [File Uploads]
+      summary: Upload file
+      description: Upload a file to the system.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name, file]
+              properties:
+                name:
+                  type: string
+                  maxLength: 255
+                file:
+                  type: string
+                  format: binary
+                  description: "File (pdf, doc, docx, jpg, jpeg, png) max 2MB"
+      responses:
+        "201":
+          description: File uploaded
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/FileUpload"
+
+  /files/{id}:
+    get:
+      tags: [File Uploads]
+      summary: Get file
+      description: Get a single uploaded file record.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: File retrieved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/FileUpload"
+        "404":
+          description: File not found
+    delete:
+      tags: [File Uploads]
+      summary: Delete file
+      description: Delete an uploaded file.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: File deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: File not found
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+      description: "Enter your Sanctum token as: `Bearer <token>`"
+
+  schemas:
+    # ─── Response Wrappers ──────────────────────────────────────────────────────
+    SuccessResponse:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        message:
+          type: string
+        data:
+          nullable: true
+
+    ErrorResponse:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+          enum: [false]
+        message:
+          type: string
+
+    PaginatedResponse:
+      type: object
+      properties:
+        pagination:
+          type: object
+          properties:
+            current_page:
+              type: integer
+            last_page:
+              type: integer
+            per_page:
+              type: integer
+            total:
+              type: integer
+
+    # ─── User ───────────────────────────────────────────────────────────────────
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role_id:
+          type: integer
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          nullable: true
+        avatar_url:
+          type: string
+          format: uri
+          nullable: true
+        is_active:
+          type: boolean
+        email_verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        role:
+          $ref: "#/components/schemas/Role"
+
+    Role:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        guard_name:
+          type: string
+
+    # ─── Partner ────────────────────────────────────────────────────────────────
+    Partner:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        partner_name:
+          type: string
+        industry:
+          type: string
+          nullable: true
+        partnership_type:
+          type: string
+          nullable: true
+        organization_type:
+          type: string
+          nullable: true
+        website:
+          type: string
+          format: uri
+          nullable: true
+        email:
+          type: string
+          format: email
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        logo_url:
+          type: string
+          format: uri
+          nullable: true
+        status:
+          type: string
+          enum: [active, inactive, lead, churned]
+        is_archived:
+          type: boolean
+        archived_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    # ─── Partner Contact ────────────────────────────────────────────────────────
+    PartnerContact:
+      type: object
+      properties:
+        id:
+          type: integer
+        partner_id:
+          type: integer
+        full_name:
+          type: string
+        position:
+          type: string
+          description: Job position/title
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        is_primary:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        partner:
+          type: object
+          properties:
+            id:
+              type: integer
+            partner_name:
+              type: string
+
+    # ─── Agreement Category ─────────────────────────────────────────────────────
+    AgreementCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+        category_name:
+          type: string
+        agreements_count:
+          type: integer
+          description: Number of agreements in this category (when loaded)
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    # ─── Agreement ──────────────────────────────────────────────────────────────
+    Agreement:
+      type: object
+      properties:
+        id:
+          type: integer
+        agreement_code:
+          type: string
+          example: "AGR-2026-0001"
+        title:
+          type: string
+        agreement_type:
+          type: string
+          nullable: true
+        partner:
+          $ref: "#/components/schemas/Partner"
+        category:
+          $ref: "#/components/schemas/AgreementCategory"
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        duration:
+          type: integer
+          description: Duration in days
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, pending_approval, approved, active, expired, renewed, terminated, rejected]
+        reporting_requirement:
+          type: string
+          nullable: true
+        responsible_user:
+          $ref: "#/components/schemas/User"
+        created_by:
+          $ref: "#/components/schemas/User"
+        file_path:
+          type: string
+          nullable: true
+        file_url:
+          type: string
+          format: uri
+          nullable: true
+        termination_date:
+          type: string
+          format: date
+          nullable: true
+        termination_reason:
+          type: string
+          nullable: true
+        terminated_by:
+          $ref: "#/components/schemas/User"
+        parent_agreement_id:
+          type: integer
+          nullable: true
+        renewals:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgreementRenewal"
+        approvals:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgreementApproval"
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Attachment"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    AgreementRenewal:
+      type: object
+      properties:
+        id:
+          type: integer
+        agreement_id:
+          type: integer
+        previous_start_date:
+          type: string
+          format: date
+        previous_end_date:
+          type: string
+          format: date
+        new_start_date:
+          type: string
+          format: date
+        new_end_date:
+          type: string
+          format: date
+        notes:
+          type: string
+          nullable: true
+        renewed_by:
+          $ref: "#/components/schemas/User"
+        created_at:
+          type: string
+          format: date-time
+
+    AgreementApproval:
+      type: object
+      properties:
+        id:
+          type: integer
+        agreement_id:
+          type: integer
+        reviewer:
+          $ref: "#/components/schemas/User"
+        approver:
+          $ref: "#/components/schemas/User"
+          nullable: true
+        status:
+          type: string
+          enum: [pending_review, pending_approval, approved, rejected]
+        review_notes:
+          type: string
+          nullable: true
+        approval_notes:
+          type: string
+          nullable: true
+        reviewed_at:
+          type: string
+          format: date-time
+          nullable: true
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    Attachment:
+      type: object
+      properties:
+        id:
+          type: integer
+        file_name:
+          type: string
+        file_path:
+          type: string
+        file_url:
+          type: string
+          format: uri
+        uploaded_by:
+          $ref: "#/components/schemas/User"
+        created_at:
+          type: string
+          format: date-time
+
+    # ─── File Upload ────────────────────────────────────────────────────────────
+    FileUpload:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        file_path:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time

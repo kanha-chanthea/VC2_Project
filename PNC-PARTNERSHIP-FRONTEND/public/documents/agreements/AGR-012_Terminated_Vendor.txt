@@ -1,0 +1,45 @@
+================================================================================
+                          TERMINATED VENDOR AGREEMENT
+                                   Agreement Document
+================================================================================
+
+Agreement ID: AGR-012
+Status: Terminated
+Type: Service Agreement
+
+--------------------------------------------------------------------------------
+PARTIES
+--------------------------------------------------------------------------------
+This Service Agreement is entered into between:
+
+  Partner:      DataPulse Networks
+  Owner:        Alex Rodriguez
+  Responsible:  Marcus Lee
+
+--------------------------------------------------------------------------------
+AGREEMENT SUMMARY
+--------------------------------------------------------------------------------
+Data analytics service agreement terminated due to breach of terms. This
+agreement was terminated early due to non-compliance with data security
+standards and failure to meet SLA commitments.
+
+STATUS: TERMINATED - BREACH OF CONTRACT
+
+--------------------------------------------------------------------------------
+TERMINATION DETAILS
+--------------------------------------------------------------------------------
+  Original End Date:  February 28, 2026
+  Termination Date:   January 15, 2026
+  Reason:             Breach of data security terms
+
+--------------------------------------------------------------------------------
+REPORTING REQUIREMENTS
+--------------------------------------------------------------------------------
+  - Final settlement report
+  - Data handover documentation
+  - Security incident report
+  - Asset return confirmation
+
+================================================================================
+                               END OF DOCUMENT
+================================================================================

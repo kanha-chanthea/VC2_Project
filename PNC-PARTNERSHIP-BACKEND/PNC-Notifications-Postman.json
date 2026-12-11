@@ -1,0 +1,787 @@
+{
+  "info": {
+    "name": "PNC - Notification Module",
+    "description": "# PNC Partnership Backend — Notification Module API\n\nComplete collection for testing all notification and notification-preference endpoints.\n\n## 🔐 Setup\n1. Click **Login** first to obtain your Bearer token (auto-saves to `token` variable)\n2. All other requests use `{{token}}` automatically\n3. Update `{{base_url}}` if your server runs on a different host/port\n\n## 📋 Notification Types\n- `agreement_expiry`\n- `reporting_deadline`\n- `grant_deadline`\n- `scheduled_meeting`\n- `follow_up`",
+    "schema": "https://go.postman.co/collection/2.1.0/collection.json",
+    "_exporter_id": "pnc-notification-module"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "notification_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "1️⃣ Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.json().success) {",
+                  "    var token = pm.response.json().data.token || pm.response.json().data.access_token;",
+                  "    if (token) {",
+                  "        pm.collectionVariables.set('token', token);",
+                  "        console.log('Token saved:', token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@pnc.com\",\n  \"password\": \"Password@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "login"]
+            },
+            "description": "Authenticate and get Bearer token. After successful login, the token auto-saves to the `token` variable for all other requests."
+          }
+        }
+      ],
+      "description": "Login to get your authentication token. All subsequent requests use this token."
+    },
+    {
+      "name": "🔔 Notifications",
+      "item": [
+        {
+          "name": "1️⃣ List Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications?per_page=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications"],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "10",
+                  "description": "Items per page (default: 20)"
+                }
+              ]
+            },
+            "description": "Get paginated list of notifications for the authenticated user."
+          }
+        },
+        {
+          "name": "2️⃣ List — Filter by Type",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications?type=agreement_expiry",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "agreement_expiry",
+                  "description": "Filter by type: agreement_expiry, reporting_deadline, grant_deadline, scheduled_meeting, follow_up"
+                }
+              ]
+            },
+            "description": "Filter notifications by type."
+          }
+        },
+        {
+          "name": "3️⃣ List — Filter by Read/Unread",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications?is_read=false",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications"],
+              "query": [
+                {
+                  "key": "is_read",
+                  "value": "false",
+                  "description": "true = read only, false = unread only"
+                }
+              ]
+            },
+            "description": "Filter by read status."
+          }
+        },
+        {
+          "name": "4️⃣ List — Date Range Filter",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications?from_date=2026-07-01&to_date=2026-07-31",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications"],
+              "query": [
+                {
+                  "key": "from_date",
+                  "value": "2026-07-01",
+                  "description": "Start date (YYYY-MM-DD)"
+                },
+                {
+                  "key": "to_date",
+                  "value": "2026-07-31",
+                  "description": "End date (YYYY-MM-DD)"
+                }
+              ]
+            },
+            "description": "Filter notifications created within a date range."
+          }
+        },
+        {
+          "name": "5️⃣ Get Unread Count",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/unread-count",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "unread-count"]
+            },
+            "description": "Get the count of unread notifications. Useful for badge indicators."
+          }
+        },
+        {
+          "name": "6️⃣ Get Counts by Type",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/type-counts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "type-counts"]
+            },
+            "description": "Get unread notification counts grouped by type. Response: {\"success\":true,\"data\":{\"agreement_expiry\":5,\"follow_up\":2}}"
+          }
+        },
+        {
+          "name": "7️⃣ Mark Notification as Read",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.json().success) {",
+                  "    pm.collectionVariables.set('notification_id', '');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/notifications/{{notification_id}}/read",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "{{notification_id}}", "read"]
+            },
+            "description": "Mark a single notification as read. First run 'List Notifications', copy an `id`, and paste it into the `notification_id` variable.",
+            "variable": [
+              {
+                "key": "notification_id",
+                "value": "",
+                "description": "Paste a notification ID here"
+              }
+            ]
+          }
+        },
+        {
+          "name": "8️⃣ Mark All Notifications as Read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/notifications/read-all",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "read-all"]
+            },
+            "description": "Mark ALL unread notifications as read at once."
+          }
+        },
+        {
+          "name": "9️⃣ Delete a Notification",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/notifications/{{notification_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "{{notification_id}}"]
+            },
+            "description": "Delete a notification. First run 'List Notifications', copy an `id`, and paste it into the `notification_id` variable.",
+            "variable": [
+              {
+                "key": "notification_id",
+                "value": "",
+                "description": "Paste a notification ID here"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "All CRUD and filtering endpoints for notifications."
+    },
+    {
+      "name": "⚙️ Notification Preferences",
+      "item": [
+        {
+          "name": "1️⃣ Get Preferences",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notification-preferences",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notification-preferences"]
+            },
+            "description": "Get all notification type preferences for the authenticated user. Response shows all 5 types with enabled/disabled status. Types without an explicit record default to enabled."
+          }
+        },
+        {
+          "name": "2️⃣ Toggle a Preference",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/notification-preferences/follow_up/toggle",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notification-preferences", "follow_up", "toggle"]
+            },
+            "description": "Toggle a specific notification type on/off. Valid types:\n- agreement_expiry\n- reporting_deadline\n- grant_deadline\n- scheduled_meeting\n- follow_up"
+          }
+        },
+        {
+          "name": "3️⃣ Toggle — Invalid Type (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/notification-preferences/invalid_type/toggle",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notification-preferences", "invalid_type", "toggle"]
+            },
+            "description": "Demonstrates validation — returns 400 when an invalid notification type is provided."
+          }
+        },
+        {
+          "name": "4️⃣ Update All Preferences",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferences\": [\n    {\n      \"type\": \"agreement_expiry\",\n      \"enabled\": false\n    },\n    {\n      \"type\": \"reporting_deadline\",\n      \"enabled\": true\n    },\n    {\n      \"type\": \"grant_deadline\",\n      \"enabled\": true\n    },\n    {\n      \"type\": \"scheduled_meeting\",\n      \"enabled\": false\n    },\n    {\n      \"type\": \"follow_up\",\n      \"enabled\": true\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/notification-preferences",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notification-preferences"]
+            },
+            "description": "Update all preferences at once. Any type not included in the array remains unchanged."
+          }
+        },
+        {
+          "name": "5️⃣ Update All — Validation Error (422)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferences\": [\n    {\n      \"type\": \"invalid_type\",\n      \"enabled\": true\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/notification-preferences",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notification-preferences"]
+            },
+            "description": "Demonstrates validation — returns 422 when an invalid type is provided."
+          }
+        }
+      ],
+      "description": "Manage which notification types you want to receive."
+    },
+    {
+      "name": "📋 Sample Responses",
+      "item": [
+        {
+          "name": "List Response Example",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications?per_page=2",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications"],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Notifications retrieved successfully.\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"user_id\": 1,\n      \"type\": \"agreement_expiry\",\n      \"title\": \"Agreement Expiration Notice\",\n      \"message\": \"Agreement 'Sample Active Agreement' (Code: AGR-001) will expire in 15 days.\",\n      \"is_read\": false,\n      \"read_at\": null,\n      \"created_at\": \"2026-07-14T08:00:00.000000Z\",\n      \"updated_at\": \"2026-07-14T08:00:00.000000Z\",\n      \"reference_type\": null,\n      \"reference_id\": null\n    },\n    {\n      \"id\": 2,\n      \"user_id\": 1,\n      \"type\": \"follow_up\",\n      \"title\": \"Follow-up Reminder\",\n      \"message\": \"Follow-up with Global Tech Solutions (Type: Meeting) is due in 3 days.\",\n      \"is_read\": true,\n      \"read_at\": \"2026-07-14T06:00:00.000000Z\",\n      \"created_at\": \"2026-07-13T08:00:00.000000Z\",\n      \"updated_at\": \"2026-07-14T08:00:00.000000Z\",\n      \"reference_type\": null,\n      \"reference_id\": null\n    }\n  ],\n  \"pagination\": {\n    \"current_page\": 1,\n    \"last_page\": 5,\n    \"per_page\": 2,\n    \"total\": 10\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unread Count Response Example",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/unread-count",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "unread-count"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Unread count retrieved successfully.\",\n  \"data\": {\n    \"count\": 6\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Type Counts Response Example",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/type-counts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "type-counts"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Notification counts by type retrieved successfully.\",\n  \"data\": {\n    \"agreement_expiry\": 3,\n    \"follow_up\": 1,\n    \"grant_deadline\": 1,\n    \"scheduled_meeting\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Mark as Read Response Example",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/1/read",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "1", "read"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Notification marked as read.\"\n}"
+            },
+            {
+              "name": "403 - Forbidden (other user's notification)",
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"You cannot mark this notification as read.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Preferences Response Example",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notification-preferences",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notification-preferences"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Success",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Notification preferences retrieved successfully.\",\n  \"data\": [\n    {\n      \"type\": \"agreement_expiry\",\n      \"enabled\": true\n    },\n    {\n      \"type\": \"reporting_deadline\",\n      \"enabled\": true\n    },\n    {\n      \"type\": \"grant_deadline\",\n      \"enabled\": false\n    },\n    {\n      \"type\": \"scheduled_meeting\",\n      \"enabled\": true\n    },\n    {\n      \"type\": \"follow_up\",\n      \"enabled\": false\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Example request/response pairs showing the expected JSON structure for each endpoint."
+    },
+    {
+      "name": "🚀 Quick Test Flow",
+      "item": [
+        {
+          "name": "🔄 Run Full Notification Flow",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/unread-count",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "unread-count"]
+            }
+          },
+          "description": "Suggested test order:\n\n1. **Login** → get token\n2. **Get Unread Count** → see how many unread\n3. **Get Type Counts** → see breakdown by type\n4. **List Notifications** → see the actual data\n5. **Mark All as Read** → clear everything\n6. **List Again** → confirm is_read=true, count=0\n7. **Toggle a Preference** → disable follow_up\n8. **Get Preferences** → confirm it's disabled"
+        }
+      ]
+    }
+  ]
+}

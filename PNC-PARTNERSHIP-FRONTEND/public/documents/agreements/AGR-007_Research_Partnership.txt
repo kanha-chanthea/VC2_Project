@@ -1,0 +1,58 @@
+================================================================================
+                          RESEARCH PARTNERSHIP AGREEMENT
+                                   Agreement Document
+================================================================================
+
+Agreement ID: AGR-007
+Status: Expired
+Type: Partnership Agreement
+
+--------------------------------------------------------------------------------
+PARTIES
+--------------------------------------------------------------------------------
+This Partnership Agreement is entered into between:
+
+  Partner:      Summit Health Group
+  Owner:        Alex Rodriguez
+  Responsible:  Dr. Emily Foster
+
+--------------------------------------------------------------------------------
+AGREEMENT SUMMARY
+--------------------------------------------------------------------------------
+Joint research initiative on predictive healthcare analytics. This partnership
+combined clinical expertise with data science capabilities to develop novel
+predictive models for patient outcomes.
+
+--------------------------------------------------------------------------------
+TERM
+--------------------------------------------------------------------------------
+  Start Date:    January 1, 2025
+  End Date:      December 31, 2025
+
+  THIS AGREEMENT HAS EXPIRED.
+
+--------------------------------------------------------------------------------
+REPORTING REQUIREMENTS
+--------------------------------------------------------------------------------
+  - Research paper submissions
+  - Quarterly progress reports
+  - Final research findings document
+  - Data usage and retention report
+
+--------------------------------------------------------------------------------
+VALUE & FINANCIAL TERMS
+--------------------------------------------------------------------------------
+  Total Value: $350,000
+  Payment Schedule: Quarterly installments
+
+--------------------------------------------------------------------------------
+SIGNATORIES
+--------------------------------------------------------------------------------
+
+  __________________________                    __________________________
+  For PNC Partnership                          For Summit Health Group
+  Date: ________                                Date: ________
+
+================================================================================
+                               END OF DOCUMENT
+================================================================================

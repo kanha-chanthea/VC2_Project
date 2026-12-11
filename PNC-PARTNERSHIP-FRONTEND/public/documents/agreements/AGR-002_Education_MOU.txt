@@ -1,0 +1,59 @@
+================================================================================
+                          EDUCATION SECTOR MOU
+                                   Agreement Document
+================================================================================
+
+Agreement ID: AGR-002
+Status: Active
+Type: MOU (Memorandum of Understanding)
+
+--------------------------------------------------------------------------------
+PARTIES
+--------------------------------------------------------------------------------
+This Memorandum of Understanding is entered into between:
+
+  Partner:      Heritage Foundation
+  Owner:        Michael Chen
+  Responsible:  Linda Park
+
+--------------------------------------------------------------------------------
+AGREEMENT SUMMARY
+--------------------------------------------------------------------------------
+Memorandum of Understanding for collaborative education programs in rural areas.
+This MOU establishes a framework for cooperation between the parties to develop,
+implement, and evaluate educational initiatives targeting underserved rural
+communities.
+
+--------------------------------------------------------------------------------
+TERM
+--------------------------------------------------------------------------------
+  Start Date:    March 1, 2026
+  End Date:      February 28, 2027
+
+  This MOU shall remain in effect for 12 months. Renewal is subject to mutual
+  agreement based on program outcomes.
+
+--------------------------------------------------------------------------------
+REPORTING REQUIREMENTS
+--------------------------------------------------------------------------------
+  - Bi-annual program outcome reports
+  - Student enrollment and performance data
+  - Community impact assessments
+
+--------------------------------------------------------------------------------
+VALUE & FINANCIAL TERMS
+--------------------------------------------------------------------------------
+  This is a non-monetary MOU. No financial consideration is exchanged.
+  Each party bears its own costs and expenses.
+
+--------------------------------------------------------------------------------
+SIGNATORIES
+--------------------------------------------------------------------------------
+
+  __________________________                    __________________________
+  For PNC Partnership                          For Heritage Foundation
+  Date: ________                                Date: ________
+
+================================================================================
+                               END OF DOCUMENT
+================================================================================

@@ -1,0 +1,59 @@
+================================================================================
+                          HEALTHCARE DATA LICENSING AGREEMENT
+                                   Agreement Document
+================================================================================
+
+Agreement ID: AGR-003
+Status: Expiring
+Type: Licensing Agreement
+
+--------------------------------------------------------------------------------
+PARTIES
+--------------------------------------------------------------------------------
+This Licensing Agreement is entered into between:
+
+  Partner:      Summit Health Group
+  Owner:        Alex Rodriguez
+  Responsible:  Dr. Emily Foster
+
+--------------------------------------------------------------------------------
+AGREEMENT SUMMARY
+--------------------------------------------------------------------------------
+Licensing of anonymized patient data for research purposes. This agreement
+governs the use, access, and protection of de-identified healthcare data for
+advanced medical research and analytics.
+
+--------------------------------------------------------------------------------
+TERM
+--------------------------------------------------------------------------------
+  Start Date:    June 1, 2025
+  End Date:      May 31, 2026
+
+  This agreement is set to expire on May 31, 2026. Renewal terms to be
+  negotiated.
+
+--------------------------------------------------------------------------------
+REPORTING REQUIREMENTS
+--------------------------------------------------------------------------------
+  - Monthly usage statistics
+  - Quarterly compliance review
+  - Annual data governance audit
+  - Immediate breach notification
+
+--------------------------------------------------------------------------------
+VALUE & FINANCIAL TERMS
+--------------------------------------------------------------------------------
+  Total Value: $250,000
+  Payment Schedule: Monthly installments of $20,833.33
+
+--------------------------------------------------------------------------------
+SIGNATORIES
+--------------------------------------------------------------------------------
+
+  __________________________                    __________________________
+  For PNC Partnership                          For Summit Health Group
+  Date: ________                                Date: ________
+
+================================================================================
+                               END OF DOCUMENT
+================================================================================

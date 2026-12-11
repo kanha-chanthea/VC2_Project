@@ -1,0 +1,30 @@
+================================================================================
+                          EDUCATIONAL CONTENT MOU
+                                   Agreement Document
+================================================================================
+
+Agreement ID: AGR-010
+Status: Expired
+Type: MOU (Memorandum of Understanding)
+
+--------------------------------------------------------------------------------
+PARTIES
+--------------------------------------------------------------------------------
+This Memorandum of Understanding is entered into between:
+
+  Partner:      Heritage Foundation
+  Owner:        Michael Chen
+  Responsible:  Linda Park
+
+--------------------------------------------------------------------------------
+AGREEMENT SUMMARY
+--------------------------------------------------------------------------------
+MOU for joint development of digital educational content. This agreement
+established a framework for creating, distributing, and maintaining digital
+learning materials.
+
+THIS AGREEMENT HAS EXPIRED.
+
+================================================================================
+                               END OF DOCUMENT
+================================================================================

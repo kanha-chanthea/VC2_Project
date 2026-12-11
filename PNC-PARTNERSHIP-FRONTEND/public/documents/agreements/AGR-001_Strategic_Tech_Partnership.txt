@@ -1,0 +1,61 @@
+================================================================================
+                          STRATEGIC TECHNOLOGY PARTNERSHIP
+                                   Agreement Document
+================================================================================
+
+Agreement ID: AGR-001
+Status: Active
+Type: Partnership Agreement
+
+--------------------------------------------------------------------------------
+PARTIES
+--------------------------------------------------------------------------------
+This Partnership Agreement is entered into between:
+
+  Partner:      Global Tech Solutions
+  Owner:        Sarah Jenkins
+  Responsible:  David Thompson
+
+--------------------------------------------------------------------------------
+AGREEMENT SUMMARY
+--------------------------------------------------------------------------------
+Joint development of cloud infrastructure solutions for enterprise clients.
+This agreement outlines the terms, responsibilities, and revenue sharing model
+for the collaborative development and deployment of enterprise-grade cloud
+infrastructure solutions.
+
+--------------------------------------------------------------------------------
+TERM
+--------------------------------------------------------------------------------
+  Start Date:    January 15, 2026
+  End Date:      January 14, 2028
+
+  This agreement shall remain in effect for a period of 24 months from the
+  effective start date unless terminated earlier per the terms outlined below.
+
+--------------------------------------------------------------------------------
+REPORTING REQUIREMENTS
+--------------------------------------------------------------------------------
+  - Quarterly performance reports
+  - Annual audit submission
+  - Monthly infrastructure usage metrics
+  - Bi-annual strategic review meetings
+
+--------------------------------------------------------------------------------
+VALUE & FINANCIAL TERMS
+--------------------------------------------------------------------------------
+  Total Value: $500,000
+  Payment Schedule: Quarterly installments of $62,500
+  Revenue Share: 60/40 in favor of Partner
+
+--------------------------------------------------------------------------------
+SIGNATORIES
+--------------------------------------------------------------------------------
+
+  __________________________                    __________________________
+  For PNC Partnership                          For Global Tech Solutions
+  Date: ________                                Date: ________
+
+================================================================================
+                               END OF DOCUMENT
+================================================================================

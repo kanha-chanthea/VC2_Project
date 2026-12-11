@@ -1,0 +1,56 @@
+================================================================================
+                          URBAN DEVELOPMENT NDA
+                                   Agreement Document
+================================================================================
+
+Agreement ID: AGR-004
+Status: Active
+Type: NDA (Non-Disclosure Agreement)
+
+--------------------------------------------------------------------------------
+PARTIES
+--------------------------------------------------------------------------------
+This Non-Disclosure Agreement is entered into between:
+
+  Partner:      Urban Dev Agency
+  Owner:        Michael Chen
+  Responsible:  James Wilson
+
+--------------------------------------------------------------------------------
+AGREEMENT SUMMARY
+--------------------------------------------------------------------------------
+Non-disclosure agreement for urban renewal project planning. This NDA protects
+confidential information shared between the parties during the planning and
+feasibility study phases of the urban renewal initiative.
+
+--------------------------------------------------------------------------------
+TERM
+--------------------------------------------------------------------------------
+  Start Date:    September 1, 2025
+  End Date:      August 31, 2026
+
+  The confidentiality obligations shall survive the term of this agreement
+  for a period of 3 years.
+
+--------------------------------------------------------------------------------
+REPORTING REQUIREMENTS
+--------------------------------------------------------------------------------
+  No recurring reports required under NDA terms.
+
+--------------------------------------------------------------------------------
+VALUE & FINANCIAL TERMS
+--------------------------------------------------------------------------------
+  This is a confidentiality agreement only. No financial consideration is
+  exchanged.
+
+--------------------------------------------------------------------------------
+SIGNATORIES
+--------------------------------------------------------------------------------
+
+  __________________________                    __________________________
+  For PNC Partnership                          For Urban Dev Agency
+  Date: ________                                Date: ________
+
+================================================================================
+                               END OF DOCUMENT
+================================================================================

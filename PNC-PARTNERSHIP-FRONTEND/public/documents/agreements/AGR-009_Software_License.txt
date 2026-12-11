@@ -1,0 +1,40 @@
+================================================================================
+                          SOFTWARE LICENSING RENEWAL
+                                   Agreement Document
+================================================================================
+
+Agreement ID: AGR-009
+Status: Draft
+Type: Licensing Agreement
+
+--------------------------------------------------------------------------------
+PARTIES
+--------------------------------------------------------------------------------
+This Licensing Agreement is entered into between:
+
+  Partner:      Apex Financials
+  Owner:        Sarah Jenkins
+  Responsible:  Kevin O'Brien
+
+--------------------------------------------------------------------------------
+AGREEMENT SUMMARY
+--------------------------------------------------------------------------------
+Renewal of enterprise software licensing with expanded user seats. This agreement
+renews and expands the existing enterprise software license to accommodate
+organizational growth.
+
+--------------------------------------------------------------------------------
+REPORTING REQUIREMENTS
+--------------------------------------------------------------------------------
+  - Annual license utilization report
+  - User seat allocation summary
+
+--------------------------------------------------------------------------------
+VALUE & FINANCIAL TERMS
+--------------------------------------------------------------------------------
+  Total Value: $180,000
+  Payment Schedule: Annual payment
+
+================================================================================
+                               END OF DOCUMENT
+================================================================================
